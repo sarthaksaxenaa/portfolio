@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildStructuredData, serializeJsonLd } from "@/lib/structuredData";
-import { SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
+import { SHARE_DESCRIPTION, SHARE_TITLE, SITE_DESCRIPTION, SITE_TITLE } from "@/lib/site";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 
@@ -54,5 +54,18 @@ describe("page metadata", () => {
     const d = SITE_DESCRIPTION;
     expect(d.length).toBeGreaterThanOrEqual(120);
     expect(d.length).toBeLessThanOrEqual(160);
+  });
+});
+
+describe("link preview (Open Graph)", () => {
+  it("is long enough for LinkedIn (100+ characters) and short enough not to be cut (≤ 200)", () => {
+    expect(SHARE_DESCRIPTION.length).toBeGreaterThanOrEqual(100);
+    expect(SHARE_DESCRIPTION.length).toBeLessThanOrEqual(200);
+    expect(SHARE_TITLE).toContain("Sarthak Saxena");
+  });
+
+  it("leads with the portfolio and CareNexus, not RideShare", () => {
+    expect(SHARE_DESCRIPTION).toContain("CareNexus");
+    expect(SHARE_DESCRIPTION).not.toMatch(/rideshare/i);
   });
 });

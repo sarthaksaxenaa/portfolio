@@ -3,7 +3,7 @@ import localFont from "next/font/local";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { color } from "@/lib/tokens";
-import { SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { SHARE_DESCRIPTION, SHARE_TITLE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from "@/lib/site";
 import { CursorLight } from "@/components/cursor/CursorLight";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
@@ -41,14 +41,14 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "Sarthak Saxena",
-    title: "Sarthak Saxena · Full-Stack Engineer",
-    description: "Real-time and AI products, built and measured. RideShare and CareNexus, live.",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
     locale: "en_IN",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sarthak Saxena · Full-Stack Engineer",
-    description: "Real-time and AI products, built and measured. RideShare and CareNexus, live.",
+    title: SHARE_TITLE,
+    description: SHARE_DESCRIPTION,
   },
 };
 
