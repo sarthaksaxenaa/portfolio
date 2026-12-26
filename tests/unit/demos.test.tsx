@@ -105,7 +105,8 @@ describe("test replay demo", () => {
     const { container } = render(<TestReplay />);
     await waitFor(() => expect(container.querySelectorAll(".test-grid > span")).toHaveLength(570));
     await waitFor(() => expect(container.querySelectorAll(".test-grid > span[data-ran]")).toHaveLength(570));
-    expect(screen.getByText(/570 tests passed, none failing: 453 backend, 72 frontend unit, 45 end to end/)).toBeInTheDocument();
+    // The summary renders in its own update after the last square; wait for it rather than racing it.
+    expect(await screen.findByText(/570 tests passed, none failing: 453 backend, 72 frontend unit, 45 end to end/)).toBeInTheDocument();
     expect(container.querySelector(".test-grid > span")!.getAttribute("title")).toMatch(/^backend\/tests\/.+ › .+/);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Replay the suite" }));
