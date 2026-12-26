@@ -1,24 +1,24 @@
 {
-  "measuredAt": "2026-12-21",
+  "measuredAt": "2026-12-26",
   "unit": {
-    "passed": 278,
-    "total": 278
+    "passed": 297,
+    "total": 297
   },
   "e2e": {
-    "passed": 166,
-    "total": 166
+    "passed": 170,
+    "total": 170
   },
   "lh": {
     "performance": 100,
     "accessibility": 100,
     "bestPractices": 100,
     "seo": 100,
-    "lcpMs": 760,
+    "lcpMs": 762,
     "cls": 0
   },
   "live": {
     "ok": true,
     "status": 200,
-    "ms": 348
+    "ms": 227
   }
 }
