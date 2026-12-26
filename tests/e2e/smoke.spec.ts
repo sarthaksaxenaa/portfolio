@@ -433,6 +433,18 @@ test.describe("contact", () => {
   });
 });
 
+test.describe("portrait and smoothness", () => {
+  test("on a first visit the portrait starts gathering a second before the opening reveals it", async ({ page, browserName }) => {
+    test.skip(browserName !== "chromium", "needs WebGL in the headless browser");
+    await page.addInitScript(() => sessionStorage.removeItem("sarthxen:preloaded"));
+    await page.goto("/");
+    // The opening sets data-gather while it is still playing (data-preload="loading").
+    await expect(page.locator("html")).toHaveAttribute("data-gather", "", { timeout: 15000 });
+    expect(await page.locator("html").getAttribute("data-preload")).toBe("loading");
+    await expect.poll(() => page.evaluate(() => performance.getEntriesByName("portrait:gather").length), { timeout: 10000 }).toBe(1);
+  });
+});
+
 test.describe("what I build", () => {
   test("the race: with the lock one driver wins, without it the ride is double-booked", async ({ page }) => {
     await page.goto("/");

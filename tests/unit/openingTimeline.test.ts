@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAME, PHASES, START, TOTAL_MS, WORD, morphSlots, phaseAt, skipTarget, writeHead } from "@/lib/openingTimeline";
+import { GATHER_AT, GATHER_LEAD_MS, NAME, PHASES, START, TOTAL_MS, WORD, morphSlots, phaseAt, skipTarget, writeHead } from "@/lib/openingTimeline";
 
 describe("opening timeline", () => {
   it("tells the story in order and stays short enough for a first visit", () => {
@@ -41,5 +41,18 @@ describe("opening timeline", () => {
   it("skipping jumps forward to the glide, never backwards", () => {
     expect(skipTarget(100)).toBe(START.settle);
     expect(skipTarget(START.reveal + 10)).toBe(START.reveal + 10);
+  });
+});
+
+describe("portrait hand-over", () => {
+  it("starts the gather exactly a second before the reveal", () => {
+    expect(GATHER_LEAD_MS).toBe(1000);
+    expect(GATHER_AT).toBe(START.reveal - 1000);
+  });
+
+  it("happens while the opening is still on screen, and a skip lands past it", () => {
+    expect(GATHER_AT).toBeGreaterThan(START.hold); // after the name is written
+    expect(GATHER_AT).toBeLessThan(START.reveal);
+    expect(skipTarget(0)).toBeGreaterThanOrEqual(GATHER_AT); // skipping never strands the portrait
   });
 });

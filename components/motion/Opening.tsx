@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { PRELOAD_KEY } from "@/lib/motion";
 import {
+  GATHER_AT,
   NAME,
   TOTAL_MS,
   WORD,
@@ -35,6 +36,7 @@ const CHROME_STOPS: [number, string][] = [
  * never run.
  *
  * <html data-preload>: on (boot) → loading (story) → burst (reveal) → removed, + data-opened.
+ * <html data-gather> is set 1 s before the reveal (GATHER_AT): the portrait may start forming.
  */
 export function Opening() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -53,6 +55,7 @@ export function Opening() {
       remember();
       root.setAttribute("data-opened", "");
       root.removeAttribute("data-preload");
+      root.removeAttribute("data-gather");
       window.scrollTo(0, 0);
       // The scrollbar returns with the overlay gone: let scroll-linked layout re-measure.
       window.dispatchEvent(new Event("resize"));
@@ -197,6 +200,8 @@ export function Opening() {
       const bg = name === "reveal" ? 1 - easeInOut(p) : 1;
       ctx.fillStyle = `rgba(0,0,0,${bg})`;
       ctx.fillRect(0, 0, vw, vh);
+      // A second before the reveal the particles start gathering behind the black.
+      if (t >= GATHER_AT && !root.hasAttribute("data-gather")) root.setAttribute("data-gather", "");
       if (name === "reveal" && !revealed) {
         revealed = true;
         root.setAttribute("data-preload", "burst"); // particles gather, the subtitle rises

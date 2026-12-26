@@ -32,6 +32,14 @@ export const START: Record<PhaseName, number> = (() => {
   return out;
 })();
 
+/**
+ * The portrait starts gathering this long before the reveal, behind the opening, so the face
+ * is already forming when the black lifts instead of only starting then.
+ */
+export const GATHER_LEAD_MS = 1000;
+/** When the opening hands over to the particles (sets <html data-gather>). */
+export const GATHER_AT = START.reveal - GATHER_LEAD_MS;
+
 /** The phase at time `t` and how far through it we are (0–1). Past the end: reveal, 1. */
 export function phaseAt(t: number): { name: PhaseName; p: number } {
   const clamped = Math.max(0, t);

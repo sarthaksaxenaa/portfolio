@@ -18,7 +18,9 @@ type Props = {
   animate: boolean;
 };
 
-const INTRO_MS = 2200;
+const INTRO_MS = 1600;
+/** Performance mark set when the portrait starts to gather (measurable in tests and DevTools). */
+export const PORTRAIT_GATHER_MARK = "portrait:gather";
 const FAR = 99;
 
 
@@ -181,13 +183,15 @@ function Field({ count, animate }: { count: number; animate: boolean }) {
     // The portrait belongs to the hero: it scrolls away with the page like any content.
     const scrolled = (window.scrollY / h) * 2 * HALF_Y;
     u.uPortrait.value = [place.portrait[0], place.portrait[1] + scrolled, place.portrait[2], 0];
-    // The burst starts once the portrait is sampled, and takes about two seconds.
+    // The burst starts once the portrait is sampled, and takes 1.6 seconds.
     const it = intro.current;
-    // On a first visit the opening holds the burst until its reveal.
-    const opening = document.documentElement.getAttribute("data-preload");
-    const held = opening === "on" || opening === "loading";
+    // On a first visit the opening holds the burst until a second before its reveal (data-gather).
+    const root = document.documentElement;
+    const opening = root.getAttribute("data-preload");
+    const held = (opening === "on" || opening === "loading") && !root.hasAttribute("data-gather");
     if (it.ready && it.start === null && !held) {
       it.start = performance.now();
+      performance.mark(PORTRAIT_GATHER_MARK);
     }
     u.uIntro.value = !animate ? (it.ready ? 1 : 0) : it.start === null ? 0 : Math.min(1, (performance.now() - it.start) / INTRO_MS);
 
