@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { onFirstInteraction, startDeferred } from "@/lib/schedule";
+import { onFirstInteraction, soonAfterHydration, startDeferred } from "@/lib/schedule";
 
 function setPhone(phone: boolean) {
   vi.stubGlobal("matchMedia", (q: string) => ({ matches: phone && q.includes("coarse"), media: q }));
@@ -74,5 +74,31 @@ describe("startDeferred", () => {
     startDeferred(cb)();
     pending?.();
     expect(cb).not.toHaveBeenCalled();
+  });
+});
+
+describe("soonAfterHydration", () => {
+  it("runs at the next idle moment even before the load event, with a short timeout", () => {
+    Object.defineProperty(document, "readyState", { configurable: true, get: () => "interactive" });
+    const idle = vi.fn<(cb: () => void, o?: { timeout: number }) => number>((cb) => {
+      cb();
+      return 1;
+    });
+    vi.stubGlobal("requestIdleCallback", idle);
+    const cb = vi.fn();
+    soonAfterHydration(cb);
+    expect(cb).toHaveBeenCalledTimes(1);
+    expect(idle.mock.calls[0][1]).toEqual({ timeout: 500 });
+  });
+
+  it("falls back to a short timer where requestIdleCallback is missing (Safari)", () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("requestIdleCallback", undefined);
+    const cb = vi.fn();
+    soonAfterHydration(cb);
+    expect(cb).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(200);
+    expect(cb).toHaveBeenCalledTimes(1);
+    vi.useRealTimers();
   });
 });

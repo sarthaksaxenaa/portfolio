@@ -11,6 +11,18 @@ export function whenIdle(cb: () => void): void {
   else window.addEventListener("load", idle, { once: true });
 }
 
+/**
+ * At the next idle moment after hydration, without waiting for the load event (which waits for
+ * every image and font). For the hero's portrait, the first thing on the page: on a slow network
+ * the load event can come seconds after the page is usable. The timeout caps the wait on a busy
+ * main thread, so the portrait is never starved.
+ */
+export function soonAfterHydration(cb: () => void): void {
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+  if (w.requestIdleCallback) w.requestIdleCallback(cb, { timeout: 500 });
+  else setTimeout(cb, 200); // Safari has no requestIdleCallback
+}
+
 const INTERACTIONS = ["pointerdown", "touchstart", "scroll", "keydown", "wheel"] as const;
 
 /**

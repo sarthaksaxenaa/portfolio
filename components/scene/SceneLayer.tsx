@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { DPR_CAP, PARTICLES, detectTier, readHints, type Tier } from "@/lib/deviceTier";
 import { useMotion } from "@/components/motion/MotionProvider";
-import { whenIdle } from "@/lib/schedule";
+import { soonAfterHydration } from "@/lib/schedule";
 
 // three.js and the shaders only download after the page is interactive, never on the server.
 const ParticleField = dynamic(() => import("./ParticleField"), { ssr: false });
@@ -21,8 +21,9 @@ export function SceneLayer() {
   useEffect(() => {
     let alive = true;
     // The hero is the particle portrait, so every device starts at the first idle moment after
-    // load (the opening dot pulses meanwhile, then bursts into the particles).
-    whenIdle(() => {
+    // hydration, without waiting for every image and font to load (the opening dot pulses
+    // meanwhile, then bursts into the particles).
+    soonAfterHydration(() => {
       if (!alive) return;
       setTier(detectTier(readHints()));
     });
