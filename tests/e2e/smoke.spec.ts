@@ -650,8 +650,19 @@ test.describe("opening (first visit)", () => {
     await page.goto("/");
     await expect(page.getByTestId("opening")).toBeVisible();
     await expect.poll(() => preload(page)).toBe("loading");
-    await expect.poll(() => preload(page), { timeout: 12_000 }).toBe("burst");
-    await expect.poll(() => preload(page), { timeout: 5000 }).toBeNull();
+    // Record every state instead of sampling: "burst" lasts 800 ms (less after a slow frame),
+    // shorter than expect.poll's later intervals.
+    await page.evaluate(() => {
+      const w = window as Window & { __preload?: (string | null)[] };
+      w.__preload = [];
+      new MutationObserver(() => w.__preload!.push(document.documentElement.getAttribute("data-preload"))).observe(
+        document.documentElement,
+        { attributes: true, attributeFilter: ["data-preload"] },
+      );
+    });
+    await expect.poll(() => preload(page), { timeout: 15_000 }).toBeNull();
+    const states = await page.evaluate(() => (window as Window & { __preload?: (string | null)[] }).__preload);
+    expect(states).toEqual(["burst", null]);
     // The canvas already formed the word, so the page's own letters do not animate again.
     expect(await page.locator(".portfolio-letter").first().evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     await expect(page.getByTestId("opening")).toBeHidden();
