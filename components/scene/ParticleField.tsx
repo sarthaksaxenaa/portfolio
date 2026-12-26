@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AdditiveBlending, Color, type BufferAttribute, type ShaderMaterial } from "three";
+import { AdditiveBlending, Color, type BufferAttribute, type Points, type ShaderMaterial } from "three";
 import { damp } from "@/lib/cursor";
+import { LEVELS, SAMPLE_FRAMES, nextLevel } from "@/lib/frameGovernor";
 import { fibonacciSphere, seeds } from "@/lib/sphere";
 import { CHAPTER_OPACITY, FOCUS_MORPH, MORPH_INDEX, body, grid, roads } from "@/lib/morphTargets";
 import { PORTRAIT_SRC, samplePortrait } from "@/lib/portraitPoints";
@@ -26,8 +27,11 @@ const FAR = 99;
 
 const currentChapter = () => document.documentElement.getAttribute("data-chapter") ?? "warmup";
 
-function Field({ count, animate }: { count: number; animate: boolean }) {
+function Field({ count, animate, dpr }: { count: number; animate: boolean; dpr: number }) {
   const material = useRef<ShaderMaterial>(null);
+  const points = useRef<Points>(null);
+  // Adaptive quality (lib/frameGovernor): this device's own frame times decide the level.
+  const quality = useRef({ level: 0, frames: [] as number[], skip: 30 });
   const pointer = useRef({ x: FAR, y: FAR, force: 0, target: 0 });
   const state = useRef<{ morph: number; opacity: number; chapter: string; focus: string | null; rot: number; placed: boolean }>({
     morph: 0,
@@ -165,10 +169,33 @@ function Field({ count, animate }: { count: number; animate: boolean }) {
 
   useEffect(() => invalidate(), [size, invalidate]);
 
+  // One step of adaptive quality. Levels that would change nothing here (a DPR cap of 1 can't
+  // shrink further) are passed over, so a slow phone reaches fewer particles without wasted seconds.
+  const adapt = (frame: { setDpr: (d: number) => void; gl: { domElement: HTMLCanvasElement } }, delta: number) => {
+    const q = quality.current;
+    if (q.skip > 0) {
+      q.skip--; // the first frames include shader compilation and the burst setup: not representative
+      return;
+    }
+    q.frames.push(delta * 1000);
+    if (q.frames.length < SAMPLE_FRAMES) return;
+    let next = nextLevel(q.level, q.frames);
+    q.frames.length = 0;
+    if (next === q.level) return;
+    const effect = (i: number) => `${Math.max(1, dpr * LEVELS[i].dprScale)}:${LEVELS[i].drawFraction}`;
+    while (next < LEVELS.length - 1 && effect(next) === effect(q.level)) next++;
+    if (effect(next) === effect(q.level)) return;
+    q.level = next;
+    frame.setDpr(Math.max(1, dpr * LEVELS[next].dprScale));
+    points.current?.geometry.setDrawRange(0, Math.floor(count * LEVELS[next].drawFraction));
+    frame.gl.domElement.setAttribute("data-quality", String(next)); // visible in tests and DevTools
+  };
+
   // Per-frame GPU state, written through the material ref outside React rendering.
-  useFrame((_, delta) => {
+  useFrame((frame, delta) => {
     const u = material.current?.uniforms;
     if (!u) return;
+    if (animate) adapt(frame, delta);
     const dt = Math.min(delta, 0.064);
     const s = state.current;
     const w = size.width;
@@ -226,7 +253,7 @@ function Field({ count, animate }: { count: number; animate: boolean }) {
   });
 
   return (
-    <points frustumCulled={false}>
+    <points ref={points} frustumCulled={false}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[geometry.position, 3]} />
         <bufferAttribute attach="attributes-aSeed" args={[geometry.aSeed, 1]} />
@@ -262,7 +289,7 @@ export default function ParticleField({ count, dpr, animate }: Props) {
       aria-hidden="true"
       style={{ pointerEvents: "none" }}
     >
-      <Field count={count} animate={animate} />
+      <Field count={count} animate={animate} dpr={dpr} />
     </Canvas>
   );
 }
