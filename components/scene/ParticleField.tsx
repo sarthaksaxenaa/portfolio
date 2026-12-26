@@ -83,7 +83,9 @@ function Field({ count, animate }: { count: number; animate: boolean }) {
       .decode()
       .then(() => {
         if (!alive) return;
-        const w = 300;
+        // Phones draw 7,000 points: a 300 px copy has ten times more pixels than that and samples
+        // in a third of the time. Bigger tiers need the full photo, or points would outnumber pixels.
+        const w = count > 10_000 ? img.naturalWidth : Math.min(img.naturalWidth, 300);
         const h = Math.round((w * img.naturalHeight) / img.naturalWidth);
         const c = document.createElement("canvas");
         c.width = w;

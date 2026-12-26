@@ -92,7 +92,7 @@ void main() {
   vec3 shimmer = vec3(
     snoise(vec3(aSeed * 31.0, uTime * 0.35, 1.0)),
     snoise(vec3(aSeed * 17.0, uTime * 0.35, 2.0)),
-    0.0) * 0.006;
+    0.0) * 0.0035;
   vec3 tPortrait = vec3(uPortrait.xy, 0.0)
     + vec3(aPortrait.xy * uPortrait.z, (aPortrait.z - 0.5) * 0.18)
     + shimmer;
@@ -132,7 +132,7 @@ void main() {
   float pulse = smoothstep(0.92, 1.0, fract(aAlong * 3.0 - uTime * 0.35 + aSeed * 0.15));
   float flatA = 0.55 + wRoad * pulse * 1.6;
   // Fine, brightness-scaled dust: density carries the tones, so the face never clips to white.
-  float portraitA = 0.2 + 1.15 * aPortrait.z;
+  float portraitA = 0.45 + 0.75 * aPortrait.z;
   vAlpha = mix(mix(flatA, portraitA, wPortrait), sphereA, wSphere) * (0.7 + 0.3 * aSeed)
     + push * 0.6 + (1.0 - burst) * 0.5;
 
