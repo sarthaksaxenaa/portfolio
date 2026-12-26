@@ -129,7 +129,7 @@ test.describe("cursor light", () => {
     await page.mouse.move(420, 320, { steps: 4 });
     await expect(page.locator("html")).toHaveAttribute("data-cursor-visible", "true");
     await expect
-      .poll(async () => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mx"))))
+      .poll(async () => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".cursor-dots")!).getPropertyValue("--mx"))))
       .toBeCloseTo(420, 0);
   });
 
@@ -170,11 +170,11 @@ test.describe("cursor light", () => {
     await page.touchscreen.tap(100, 600);
     await expect(page.locator(".cursor-ripple")).toHaveClass(/is-rippling/);
     await expect
-      .poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mx"))))
+      .poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".cursor-dots")!).getPropertyValue("--mx"))))
       .toBeCloseTo(100, 0);
     await page.evaluate(() => window.scrollBy(0, 600));
     await expect
-      .poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--mx"))))
+      .poll(() => page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".cursor-dots")!).getPropertyValue("--mx"))))
       .toBeCloseTo(195, 0);
     await ctx.close();
   });
@@ -442,6 +442,15 @@ test.describe("portrait and smoothness", () => {
     await expect(page.locator("html")).toHaveAttribute("data-gather", "", { timeout: 15000 });
     expect(await page.locator("html").getAttribute("data-preload")).toBe("loading");
     await expect.poll(() => page.evaluate(() => performance.getEntriesByName("portrait:gather").length), { timeout: 10000 }).toBe(1);
+  });
+
+  test("the light's position is never written on <html> (that restyles the whole page)", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on");
+    await page.mouse.move(300, 300, { steps: 5 });
+    await page.mouse.move(500, 400, { steps: 5 });
+    expect(await page.evaluate(() => document.documentElement.style.getPropertyValue("--mx"))).toBe("");
+    await expect.poll(() => page.evaluate(() => document.querySelector<HTMLElement>(".cursor-dots")?.style.getPropertyValue("--mx") ?? "")).not.toBe("");
   });
 });
 

@@ -54,7 +54,7 @@ body {
 }
 
 /* ───────────── Cursor light (v0.3) ─────────────
-   CursorLight.tsx writes --mx / --my (viewport px) on <html> and sets data-cursor="on"
+   CursorLight.tsx writes --mx / --my (viewport px) on the lit elements and sets data-cursor="on"
    only for fine pointers without reduced motion. Everything below is inert otherwise. */
 
 main {

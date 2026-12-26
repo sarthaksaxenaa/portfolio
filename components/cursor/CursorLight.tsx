@@ -19,7 +19,9 @@ function readMode(motionOff: boolean): CursorMode {
 /**
  * The site's single light source. One pointer listener and one rAF loop drive:
  *  - the ambient glow and the cursor ring (moved with transforms, no layout)
- *  - --mx / --my on <html>, which CSS uses for the dot-grid reveal, card border light and text light
+ *  - --mx / --my on the elements that use them (the dot grid, .light-card, .light-text) for the
+ *    dot-grid reveal, card border light and text light. Not on <html>: a custom property changed
+ *    there makes the browser recalculate style for the whole page, every frame the light moves.
  * The loop stops when the light has caught up with the pointer, so an idle page costs nothing.
  */
 export function CursorLight() {
@@ -30,6 +32,7 @@ export function CursorLight() {
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const rippleRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
 
   // Re-evaluate when the user plugs in a mouse or changes their motion setting.
   useEffect(() => {
@@ -58,6 +61,13 @@ export function CursorLight() {
     let raf = 0;
     let last = 0;
     let visible = false;
+    // What the light falls on. Gathered again at the start of every movement, so elements that
+    // mount later (a lazily loaded section) are lit too.
+    let lit: HTMLElement[] = [];
+    const gather = () => {
+      lit = [...document.querySelectorAll<HTMLElement>(".light-text, .light-card")];
+      if (dotsRef.current) lit.push(dotsRef.current);
+    };
 
     const setVisible = (v: boolean) => {
       if (v === visible) return;
@@ -73,8 +83,12 @@ export function CursorLight() {
       ring.x = damp(ring.x, target.x, RING_LAMBDA, dt);
       ring.y = damp(ring.y, target.y, RING_LAMBDA, dt);
 
-      root.style.setProperty("--mx", `${glow.x.toFixed(1)}px`);
-      root.style.setProperty("--my", `${glow.y.toFixed(1)}px`);
+      const mx = `${glow.x.toFixed(1)}px`;
+      const my = `${glow.y.toFixed(1)}px`;
+      for (const el of lit) {
+        el.style.setProperty("--mx", mx);
+        el.style.setProperty("--my", my);
+      }
       if (glowRef.current) glowRef.current.style.transform = `translate3d(${glow.x}px, ${glow.y}px, 0)`;
       if (ringRef.current) ringRef.current.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0)`;
       if (dotRef.current) dotRef.current.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`;
@@ -87,7 +101,9 @@ export function CursorLight() {
       raf = requestAnimationFrame(frame);
     };
     const wake = () => {
-      if (!raf) raf = requestAnimationFrame(frame);
+      if (raf) return;
+      gather();
+      raf = requestAnimationFrame(frame);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -166,8 +182,10 @@ export function CursorLight() {
       window.removeEventListener("blur", onHide);
       document.removeEventListener("visibilitychange", onVisibility);
       ["data-cursor", "data-cursor-mode", "data-cursor-visible", "data-cursor-hover"].forEach((a) => root.removeAttribute(a));
-      root.style.removeProperty("--mx");
-      root.style.removeProperty("--my");
+      for (const el of lit) {
+        el.style.removeProperty("--mx");
+        el.style.removeProperty("--my");
+      }
     };
   }, [mode]);
 
@@ -178,7 +196,7 @@ export function CursorLight() {
       {/* The glow is a 720px circle that follows the pointer; clipped here so near an edge it never
           widens the page (which let phones scroll sideways). */}
       <div className="cursor-clip">
-        <div className="cursor-dots" />
+        <div ref={dotsRef} className="cursor-dots" />
         <div ref={glowRef} className="cursor-glow" />
       </div>
       {mode === "full" ? (

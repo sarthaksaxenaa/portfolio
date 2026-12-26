@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 
 const Light = () => (
   <MotionProvider>
+    <h2 className="light-text">Lit heading</h2>
     <CursorLight />
   </MotionProvider>
 );
@@ -52,6 +53,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 const root = () => document.documentElement;
+/** An element the light falls on: the light's position is written here, not on <html>. */
+const lit = () => document.querySelector<HTMLElement>(".light-text")!;
 const move = (x: number, y: number, pointerType = "mouse") =>
   act(() => {
     window.dispatchEvent(new PointerEvent("pointermove", { clientX: x, clientY: y, pointerType }));
@@ -74,7 +77,7 @@ describe("CursorLight", () => {
       window.dispatchEvent(new PointerEvent("pointerdown", { clientX: 120, clientY: 300, pointerType: "touch" }));
     });
     flush();
-    expect(root().style.getPropertyValue("--mx")).toBe("120.0px");
+    expect(lit().style.getPropertyValue("--mx")).toBe("120.0px");
     const ripple = container.querySelector(".cursor-ripple") as HTMLElement;
     expect(ripple.classList.contains("is-rippling")).toBe(true);
     expect(ripple.style.transform).toContain("120px, 300px");
@@ -82,7 +85,7 @@ describe("CursorLight", () => {
       window.dispatchEvent(new PointerEvent("pointermove", { clientX: 200, clientY: 300, pointerType: "touch" }));
     });
     flush(200);
-    expect(parseFloat(root().style.getPropertyValue("--mx"))).toBeCloseTo(200, 0);
+    expect(parseFloat(lit().style.getPropertyValue("--mx"))).toBeCloseTo(200, 0);
   });
 
   it("on touch: scrolling without a finger down glides the light to the reading line", () => {
@@ -94,8 +97,8 @@ describe("CursorLight", () => {
       window.dispatchEvent(new Event("scroll"));
     });
     flush(200);
-    expect(parseFloat(root().style.getPropertyValue("--mx"))).toBeCloseTo(195, 0);
-    expect(parseFloat(root().style.getPropertyValue("--my"))).toBeCloseTo(320, 0);
+    expect(parseFloat(lit().style.getPropertyValue("--mx"))).toBeCloseTo(195, 0);
+    expect(parseFloat(lit().style.getPropertyValue("--my"))).toBeCloseTo(320, 0);
     expect(root().getAttribute("data-cursor-visible")).toBe("true");
   });
 
@@ -109,7 +112,7 @@ describe("CursorLight", () => {
       window.dispatchEvent(new Event("scroll"));
     });
     flush(200);
-    expect(parseFloat(root().style.getPropertyValue("--mx"))).toBeCloseTo(40, 0);
+    expect(parseFloat(lit().style.getPropertyValue("--mx"))).toBeCloseTo(40, 0);
   });
 
   it("renders nothing when the user prefers reduced motion", () => {
@@ -130,14 +133,24 @@ describe("CursorLight", () => {
     render(<Light />);
     move(200, 150);
     flush();
-    expect(root().style.getPropertyValue("--mx")).toBe("200.0px");
+    expect(lit().style.getPropertyValue("--mx")).toBe("200.0px");
     expect(root().getAttribute("data-cursor-visible")).toBe("true");
 
     move(400, 150);
     flush();
-    const x = parseFloat(root().style.getPropertyValue("--mx"));
+    const x = parseFloat(lit().style.getPropertyValue("--mx"));
     expect(x).toBeGreaterThan(200);
     expect(x).toBeLessThan(400); // smoothed, not snapped
+  });
+
+  it("writes the light position on the lit elements and the dot grid, never on <html>", () => {
+    mockMedia({ "(pointer: fine)": true });
+    render(<Light />);
+    move(300, 240);
+    flush();
+    expect(lit().style.getPropertyValue("--my")).toBe("240.0px");
+    expect(document.querySelector<HTMLElement>(".cursor-dots")!.style.getPropertyValue("--mx")).toBe("300.0px");
+    expect(root().style.getPropertyValue("--mx")).toBe("");
   });
 
   it("stops the animation loop once the light has caught up", () => {
@@ -197,10 +210,12 @@ describe("CursorLight", () => {
     const { unmount } = render(<Light />);
     move(100, 100);
     flush();
+    const heading = lit();
+    expect(heading.style.getPropertyValue("--mx")).toBe("100.0px");
     unmount();
     expect(remove).toHaveBeenCalledWith("pointermove", expect.any(Function));
     expect(media.count()).toBe(0);
     expect(root().hasAttribute("data-cursor")).toBe(false);
-    expect(root().style.getPropertyValue("--mx")).toBe("");
+    expect(heading.style.getPropertyValue("--mx")).toBe("");
   });
 });
