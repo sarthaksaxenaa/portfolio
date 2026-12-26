@@ -3,11 +3,13 @@
 import { useEffect } from "react";
 import { useMotion } from "./MotionProvider";
 import { deviceTilt, shotFor } from "@/lib/devices";
+import { onScrollFrame } from "@/lib/scrollFrame";
 
 /**
  * Brings the featured-work laptops to life: as each one scrolls through the screen it steps
  * through its project's shots, and it leans toward the cursor (on touch screens, with the
- * scroll). One passive scroll listener, one rAF per change.
+ * scroll). Measuring and updating run in the shared scroll frame (lib/scrollFrame), all reads
+ * before any write, and only devices near the screen are touched.
  */
 export function Devices() {
   const { enabled } = useMotion();
@@ -16,26 +18,28 @@ export function Devices() {
     const devices = Array.from(document.querySelectorAll<HTMLElement>("[data-device]"));
     if (!devices.length) return;
     const fine = window.matchMedia("(pointer: fine)").matches;
-    let raf = 0;
 
-    const update = () => {
-      raf = 0;
+    // Read: each device's scroll progress, or null when it is far off screen.
+    const read = () => {
       const vh = window.innerHeight;
-      for (const d of devices) {
+      return devices.map((d) => {
         const r = d.getBoundingClientRect();
-        if (r.bottom < -vh || r.top > vh * 2) continue;
-        const progress = (vh - r.top) / (vh + r.height);
-        const n = Number(d.dataset.shots) || 1;
-        d.dataset.active = String(shotFor(progress, n));
+        return r.bottom < -vh || r.top > vh * 2 ? null : (vh - r.top) / (vh + r.height);
+      });
+    };
+    // Write: the shot to show and, on touch screens, the scroll-driven lean.
+    const write = (progress: (number | null)[]) => {
+      devices.forEach((d, i) => {
+        const p = progress[i];
+        if (p === null) return;
+        const shot = String(shotFor(p, Number(d.dataset.shots) || 1));
+        if (d.dataset.active !== shot) d.dataset.active = shot; // unchanged: no style invalidation
         if (enabled && !fine) {
-          const t = deviceTilt(0.5, Math.min(1, Math.max(0, progress)));
+          const t = deviceTilt(0.5, Math.min(1, Math.max(0, p)));
           d.style.setProperty("--rx", `${t.rx}deg`);
           d.style.setProperty("--ry", "0deg");
         }
-      }
-    };
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      });
     };
 
     const onMove = (e: PointerEvent) => {
@@ -56,17 +60,14 @@ export function Devices() {
       d.addEventListener("pointermove", onMove);
       d.addEventListener("pointerleave", onLeave);
     });
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule, { passive: true });
-    update();
+    write(read());
+    const stop = onScrollFrame(read, write);
     return () => {
-      cancelAnimationFrame(raf);
+      stop();
       devices.forEach((d) => {
         d.removeEventListener("pointermove", onMove);
         d.removeEventListener("pointerleave", onLeave);
       });
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
     };
   }, [enabled]);
 
