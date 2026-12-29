@@ -1,0 +1,153 @@
+%-------------------------------------------------------------------------------
+% Sarthak Saxena: one-page resume. Single column, standard section names, real
+% text (glyph-to-Unicode mapping on) so applicant tracking systems parse it cleanly.
+%-------------------------------------------------------------------------------
+\documentclass[a4paper,10pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=0.55in,right=0.55in,top=0.42in,bottom=0.42in]{geometry}
+\usepackage{titlesec}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tabularx}
+\usepackage{microtype}
+\linespread{1.10}
+
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\hypersetup{
+  pdftitle={Sarthak Saxena - Resume},
+  pdfauthor={Sarthak Saxena},
+  pdfsubject={Full-Stack Software Engineer},
+  pdfkeywords={Full-Stack Engineer, Software Engineer, React, Next.js, TypeScript, Node.js, FastAPI, Python, PostgreSQL, REST APIs, Socket.io, Docker, CI/CD, RAG}
+}
+
+\pagestyle{empty}
+\urlstyle{same}
+\raggedright
+\setlength{\tabcolsep}{0in}
+\setlength{\parindent}{0pt}
+
+% Section headings: small caps with a rule underneath.
+\titleformat{\section}{\vspace{-3pt}\scshape\raggedright\large\bfseries}{}{0em}{}[\color{black}\titlerule\vspace{-4pt}]
+\titlespacing{\section}{0pt}{7pt}{4pt}
+
+\newcommand{\resumeItem}[1]{\item\small{#1\vspace{-1.5pt}}}
+\newcommand{\resumeSubheading}[4]{
+  \item
+  \begin{tabular*}{\linewidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & \small #2 \\
+    \textit{\small #3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-6pt}
+}
+\newcommand{\resumeProjectHeading}[4]{
+  \item
+  \begin{tabular*}{\linewidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & \small #2 \\
+    \textit{\small #3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-6pt}
+}
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.12in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}[leftmargin=0.18in, itemsep=1pt, topsep=3pt]}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-3pt}}
+
+\begin{document}
+
+%----------HEADING----------
+\begin{center}
+  {\Huge \scshape Sarthak Saxena} \\ \vspace{3pt}
+  \small Full-Stack Software Engineer \\ \vspace{2pt}
+  \small +91 7652023429 $|$ \href{mailto:sarthaksaxena413@gmail.com}{sarthaksaxena413@gmail.com} $|$ Greater Noida, India \\ \vspace{1pt}
+  \small \href{https://sarthxen.vercel.app}{sarthxen.vercel.app} $|$
+  \href{https://www.linkedin.com/in/sarthaksaxenaa/}{linkedin.com/in/sarthaksaxenaa} $|$
+  \href{https://github.com/sarthaksaxenaa}{github.com/sarthaksaxenaa} $|$
+  \href{https://leetcode.com/u/Sarthxen/}{leetcode.com/u/Sarthxen}
+\end{center}
+
+%-----------SUMMARY-----------
+\section{Summary}
+\small{Full-stack engineer and final-year B.Tech (CSE, AI \& ML) student who ships tested, production-deployed products end to end: an AI medical-triage app backed by 570 automated tests and a real-time ride-hailing platform with live tracking and payment holds. Works across React, Next.js, Node.js, FastAPI and PostgreSQL, with a focus on correctness, security and clean CI/CD.}
+
+%-----------EDUCATION-----------
+\section{Education}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Noida Institute of Engineering and Technology}{Aug 2023 -- Jun 2027}
+    {B.Tech, Computer Science and Engineering (AI \& ML) -- CGPA: 8.25 / 10}{Greater Noida, India}
+\resumeSubHeadingListEnd
+
+%-----------EXPERIENCE-----------
+\vspace{3pt}
+\section{Experience}
+\resumeSubHeadingListStart
+  \resumeSubheading
+    {Prodigy}{Jun 2025 -- Aug 2025}
+    {Web Developer Intern}{Remote, India}
+    \resumeItemListStart
+      \resumeItem{Built a full-stack analytics dashboard for real-time seller statistics and audit trails, cutting about \textbf{15 minutes} from each engineer's review task.}
+      \resumeItem{Implemented \textbf{role-based access control (RBAC)} and \textbf{JWT} authentication, replacing manual permission handling and reducing data-entry errors by \textbf{40\%}.}
+      \resumeItem{Designed and optimized \textbf{REST APIs} over \textbf{AWS DynamoDB}, delivering \textbf{5+} new analytics features for the platform team.}
+    \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+%-----------PROJECTS-----------
+\section{Projects}
+\resumeSubHeadingListStart
+  \resumeProjectHeading
+    {CareNexus -- AI Medical Triage Assistant}{\href{https://carenexus-health.vercel.app}{\underline{Live}} $\cdot$ \href{https://github.com/sarthaksaxenaa/CareNexus}{\underline{GitHub}}}
+    {Next.js, FastAPI, Python, PostgreSQL, RAG, Google Gemini, Docker}{2026}
+    \resumeItemListStart
+      \resumeItem{Built a full-stack triage app that grades symptoms as \emph{self-care}, \emph{see a doctor} or \emph{emergency}; runs fully offline, with optional \textbf{Google Gemini} answers grounded in retrieved conditions (\textbf{retrieval-augmented generation}).}
+      \resumeItem{Raised retrieval top-1 accuracy from \textbf{62.8\% to 86.0\%} (\textbf{93.3\%} on a held-out set) by re-indexing \textbf{50 ICD-10 conditions} with field-weighted TF-IDF, stemming and medical synonyms; rule-based emergency detection screens \textbf{30} real-world phrasings first.}
+      \resumeItem{Shipped it like production: JWT access/refresh tokens, bcrypt, per-user rate limiting and prompt-injection filtering; \textbf{570 automated tests (93.5\% coverage)} on SQLite and PostgreSQL in GitHub Actions CI; deployed on Vercel, Render (Docker) and Neon.}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {RideShare -- Real-Time Ride-Hailing Platform}{\href{https://rideshare-platform.vercel.app}{\underline{Live}} $\cdot$ \href{https://github.com/sarthaksaxenaa/RideShare-Platform}{\underline{GitHub}}}
+    {TypeScript, Next.js, Node.js, Express, Socket.io, Prisma, PostgreSQL, Stripe}{2026}
+    \resumeItemListStart
+      \resumeItem{Built an event-driven ride-hailing platform that models each trip as a \textbf{state machine} (requested, matched, started, completed or cancelled) and streams live driver location over per-trip \textbf{Socket.io} rooms, so only the rider and driver receive updates.}
+      \resumeItem{Eliminated double-booking when several drivers accept the same request with an \textbf{optimistic compare-and-set} (a conditional Prisma \texttt{updateMany} on trip status), guaranteeing exactly one driver per trip under concurrency.}
+      \resumeItem{Integrated \textbf{Stripe authorize-and-capture}: the fare is held at booking, captured on completion and released on cancellation, with HMAC-verified webhooks for reconciliation; road-accurate routes and fares via OSRM and Nominatim.}
+    \resumeItemListEnd
+
+  \resumeProjectHeading
+    {Personal Portfolio}{\href{https://sarthxen.vercel.app}{\underline{Live}} $\cdot$ \href{https://github.com/sarthaksaxenaa/portfolio}{\underline{GitHub}}}
+    {Next.js, TypeScript, three.js, GLSL, GSAP, Playwright}{2026}
+    \resumeItemListStart
+      \resumeItem{Designed and built a scroll-driven portfolio with a custom \textbf{GLSL} particle shader that morphs between five shapes, scaled to each device's power, and touch interactions that behave the same on phones and desktops.}
+      \resumeItem{Enforced quality in CI: \textbf{350+ unit and end-to-end tests} across Chromium, Firefox and WebKit, axe accessibility checks and Lighthouse budgets (\textbf{100} in accessibility, best practices and SEO).}
+    \resumeItemListEnd
+\resumeSubHeadingListEnd
+
+%-----------SKILLS-----------
+\section{Technical Skills}
+\vspace{5pt}
+\begin{itemize}[leftmargin=0.12in, label={}, topsep=5pt]
+  \small{\item{
+    \textbf{Languages:} C++, Java, Python, TypeScript, JavaScript, SQL \\
+    \textbf{Frontend:} React, Next.js, Tailwind CSS, three.js, GSAP \\
+    \textbf{Backend:} Node.js, Express, FastAPI, REST APIs, WebSockets (Socket.io), JWT, RBAC \\
+    \textbf{Data \& Cloud:} PostgreSQL, MySQL, SQLite, AWS DynamoDB, Prisma ORM, Docker, Vercel, Render, Neon \\
+    \textbf{AI \& Testing:} RAG, TF-IDF retrieval, Gemini API, Claude Code, pytest, Vitest, Playwright, GitHub Actions (CI/CD) \\
+    \textbf{Core:} Data Structures \& Algorithms, Object-Oriented Programming, DBMS, System Design
+  }}
+\end{itemize}
+\vspace{-6pt}
+
+%-----------ACHIEVEMENTS-----------
+\section{Achievements \& Certifications}
+\vspace{5pt}
+\begin{itemize}[leftmargin=0.30in, itemsep=1pt, topsep=5pt]
+  \resumeItem{Solved \textbf{500+} DSA problems (\textbf{508} on LeetCode, including 58 hard); peak ratings: \textbf{LeetCode 1645}, Codeforces 985, CodeChef 1400; GeeksforGeeks score 841.}
+  \resumeItem{\textbf{Smart India Hackathon 2025} (internal round): proposed and architected \emph{ExamGuard}, an AI-based online exam-proctoring system.}
+  \resumeItem{\textbf{Certified:} \textbf{Claude Code in Action} (Anthropic, Dec 2026, \href{https://academy.claude.com/verify/9a0fe39860c8becfed83d25188a4c342}{\underline{verify}}), DSA, Full-Stack Web Development.}
+  \resumeItem{Ranked among top performers in the AI \& ML department.}
+\end{itemize}
+
+\end{document}
