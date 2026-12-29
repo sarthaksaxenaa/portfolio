@@ -3,6 +3,7 @@ import { chapterById } from "@/content/chapters";
 import { profile } from "@/content/profile";
 import { prodigy, skillmatrix } from "@/content/projects";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { monthYear } from "@/lib/monthYear";
 import { StatTile } from "@/components/ui/StatTile";
 
 const reps = [
@@ -74,6 +75,24 @@ export function Grind() {
               </h3>
               <p className="text-muted">{skillmatrix.summary}</p>
             </article>
+            {profile.certifications.map((c) => (
+              <article
+                key={c.verifyUrl}
+                data-reveal
+                data-testid="certification"
+                className="flex flex-col gap-3 light-card rounded-2xl border border-hairline bg-surface-1 p-6"
+              >
+                <p className="font-mono text-xs uppercase tracking-[0.08em] text-muted">
+                  Certification · {c.issuer} · <time dateTime={c.issued}>{monthYear(c.issued)}</time>
+                </p>
+                <h3 className="text-xl font-semibold">
+                  <ExternalLink href={c.verifyUrl} className="underline-offset-4 hover:underline">
+                    {c.name}
+                  </ExternalLink>
+                </h3>
+                <p className="text-muted">{c.summary}</p>
+              </article>
+            ))}
           </div>
         </div>
       </div>

@@ -433,6 +433,21 @@ test.describe("contact", () => {
   });
 });
 
+test.describe("experience", () => {
+  test("the certification links to its public verify page, in a new tab", async ({ page }) => {
+    await page.goto("/#grind");
+    const card = page.getByTestId("certification").first();
+    // Cards reveal as they scroll into view; until then they are hidden from the accessibility tree.
+    await card.scrollIntoViewIfNeeded();
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("Claude Code in Action");
+    const link = card.getByRole("link", { name: "Claude Code in Action" });
+    await expect(link).toHaveAttribute("href", /^https:\/\/academy\.claude\.com\/verify\//);
+    await expect(link).toHaveAttribute("target", "_blank");
+    await expect(link).toHaveAttribute("rel", /noopener/);
+  });
+});
+
 test.describe("portrait and smoothness", () => {
   test("on a first visit the portrait starts gathering a second before the opening reveals it", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", "needs WebGL in the headless browser");

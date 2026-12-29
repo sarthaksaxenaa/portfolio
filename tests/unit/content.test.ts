@@ -1,7 +1,8 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { Chapters, Decision, Profile, Project, PUBLIC_EMAIL, Stat } from "@/content/schema";
+import { Certification, Chapters, Decision, Profile, Project, PUBLIC_EMAIL, Stat } from "@/content/schema";
+import { monthYear } from "@/lib/monthYear";
 import { chapters, homeChapters, navItems } from "@/content/chapters";
 import { profile } from "@/content/profile";
 import { carenexus, prodigy, projects, rideshare } from "@/content/projects";
@@ -71,6 +72,44 @@ describe("Profile and links", () => {
   });
   it("rejects a malformed education range", () => {
     expect(ok(Profile, { ...base, education: { ...base.education, years: "2023-27" } })).toBe(false);
+  });
+});
+
+describe("Certifications", () => {
+  const badge = {
+    name: "Claude Code in Action",
+    issuer: "Anthropic · Claude Academy",
+    issued: "2026-12-30",
+    verifyUrl: "https://academy.claude.com/verify/abc",
+    summary: "Agentic coding with Claude Code and its tooling.",
+  };
+
+  it("every listed certification can be verified over https", () => {
+    expect(profile.certifications.length).toBeGreaterThan(0);
+    for (const c of profile.certifications) expect(c.verifyUrl).toMatch(/^https:\/\//);
+  });
+
+  it("rejects an http verify link, an impossible date and a missing summary", () => {
+    expect(Certification.safeParse({ ...badge, verifyUrl: "http://academy.claude.com/verify/abc" }).success).toBe(false);
+    expect(Certification.safeParse({ ...badge, issued: "2026-13-40" }).success).toBe(false);
+    expect(Certification.safeParse({ ...badge, summary: "" }).success).toBe(false);
+  });
+
+  it("must be listed newest first", () => {
+    const older = { ...badge, issued: "2025-01-01", verifyUrl: "https://example.com/old" };
+    const base = { ...profile };
+    expect(Profile.safeParse({ ...base, certifications: [badge, older] }).success).toBe(true);
+    expect(Profile.safeParse({ ...base, certifications: [older, badge] }).success).toBe(false);
+  });
+
+  it("shows the month in UTC, so no visitor sees the wrong month", () => {
+    expect(monthYear("2026-12-30")).toBe("Dec 2026");
+    expect(monthYear("2027-01-01")).toBe("Jan 2027");
+    expect(() => monthYear("not-a-date")).toThrow();
+  });
+
+  it("keeps the résumé date current with the newest certification", () => {
+    expect(profile.resume.updated >= profile.certifications[0].issued).toBe(true);
   });
 });
 

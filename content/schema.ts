@@ -45,6 +45,17 @@ export type Decision = z.infer<typeof Decision>;
 export const Link = z.object({ label: z.string().min(1), href: https });
 export type Link = z.infer<typeof Link>;
 
+/** A course badge or certificate, with a public page anyone can use to check it. */
+export const Certification = z.object({
+  name: z.string().min(1),
+  issuer: z.string().min(1),
+  issued: z.iso.date(),
+  verifyUrl: https,
+  /** One line on what it covers, in plain words. */
+  summary: z.string().min(10).max(140),
+});
+export type Certification = z.infer<typeof Certification>;
+
 export const Profile = z.object({
   name: z.string().min(1),
   tagline: z.string().min(1),
@@ -68,6 +79,11 @@ export const Profile = z.object({
     updated: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   }),
   portrait: z.object({ src: z.string().startsWith("/"), alt: z.string().min(10) }),
+  /** Newest first. */
+  certifications: z
+    .array(Certification)
+    .default([])
+    .refine((list) => list.every((c, i) => i === 0 || list[i - 1].issued >= c.issued), "List certifications newest first"),
 });
 export type Profile = z.infer<typeof Profile>;
 

@@ -24,4 +24,13 @@ export const profile: ProfileT = Profile.parse({
     src: "/portrait-halftone.webp",
     alt: "Halftone portrait of Sarthak Saxena in a dark suit and glasses",
   },
+  certifications: [
+    {
+      name: "Claude Code in Action",
+      issuer: "Anthropic · Claude Academy",
+      issued: "2026-12-30",
+      verifyUrl: "https://academy.claude.com/verify/9a0fe39860c8becfed83d25188a4c342",
+      summary: "Agentic coding with Claude Code: plan mode, CLAUDE.md, hooks, MCP servers and the GitHub Action.",
+    },
+  ],
 });
