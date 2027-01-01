@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import type { SplitText as SplitTextType } from "gsap/SplitText";
 import { loadGsap } from "@/lib/loadMotion";
+import { arrivedTarget } from "@/lib/pageTransition";
 import { useMotion } from "./MotionProvider";
 
 const EASE = "power4.out";
@@ -13,6 +14,8 @@ const EASE = "power4.out";
  *  - [data-reveal] blocks fade up, batched so a row of cards staggers together
  * Everything is reverted (inline styles and split markup removed) when motion turns off.
  * Content is fully visible without JavaScript; hidden states exist only while this runs.
+ * A title that just morphed in from the previous page (lib/pageTransition) is already in place, so
+ * it and the block holding it are left as they are instead of being hidden and revealed again.
  */
 export function Reveals() {
   const { enabled } = useMotion();
@@ -26,8 +29,10 @@ export function Reveals() {
     // Split only after fonts load, or line breaks are measured with fallback metrics.
     Promise.all([loadGsap(), document.fonts.ready]).then(([{ gsap, ScrollTrigger, SplitText }]) => {
       if (cancelled) return;
+      const arrived = arrivedTarget(document);
+      const settled = (el: HTMLElement) => !!arrived && (el === arrived || el.contains(arrived));
       ctx = gsap.context(() => {
-        gsap.utils.toArray<HTMLElement>("[data-split]").forEach((el) => {
+        gsap.utils.toArray<HTMLElement>("[data-split]").filter((el) => !settled(el)).forEach((el) => {
           const split = SplitText.create(el, { type: "lines", mask: "lines", linesClass: "split-line" });
           splits.push(split);
           el.setAttribute("data-split-ready", "");
@@ -58,7 +63,7 @@ export function Reveals() {
           );
         });
 
-        ScrollTrigger.batch("[data-reveal]", {
+        ScrollTrigger.batch(gsap.utils.toArray<HTMLElement>("[data-reveal]").filter((el) => !settled(el)), {
           start: "top 90%",
           once: true,
           onEnter: (batch) =>
@@ -83,7 +88,7 @@ export function Reveals() {
         gsap.set(
           gsap.utils
             .toArray<HTMLElement>("[data-reveal]")
-            .filter((el) => el.getBoundingClientRect().top > window.innerHeight),
+            .filter((el) => !settled(el) && el.getBoundingClientRect().top > window.innerHeight),
           { autoAlpha: 0, y: 28 },
         );
         ScrollTrigger.refresh();

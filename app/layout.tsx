@@ -12,6 +12,7 @@ import { PinnedTracks } from "@/components/motion/PinnedTracks";
 import { ChapterObserver } from "@/components/motion/ChapterObserver";
 import { SceneLayer } from "@/components/scene/SceneLayer";
 import { motionBootScript, preloadBootScript } from "@/lib/motion";
+import { pageTransitionBootScript } from "@/lib/pageTransition";
 import { Opening } from "@/components/motion/Opening";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { Devices } from "@/components/motion/Devices";
@@ -68,6 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: preloadBootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: pageTransitionBootScript }} />
       </head>
       <body className="min-h-dvh bg-bg text-text">
         <a

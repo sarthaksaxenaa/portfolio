@@ -55,7 +55,10 @@ export default async function CaseStudyPage(props: PageProps<"/work/[slug]">) {
             </a>
             <a href={`/work/${next.slug}`} className="group flex flex-col gap-2 md:items-end">
               <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted">Next case study</span>
-              <span className="chrome font-display text-[clamp(2.5rem,7vw,5.5rem)] font-extrabold uppercase leading-none tracking-tight">
+              <span
+                data-vt-title={next.slug}
+                className="chrome font-display text-[clamp(2.5rem,7vw,5.5rem)] font-extrabold uppercase leading-none tracking-tight"
+              >
                 {next.project.name}
               </span>
             </a>

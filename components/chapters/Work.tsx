@@ -47,7 +47,11 @@ function Featured({ project, flip }: { project: Project; flip?: boolean }) {
       <Laptop project={project} />
       <div data-reveal className="flex flex-col gap-5">
         <h3 id={`work-${project.slug}`} className="flex flex-col leading-[0.9]">
-          <span className="chrome font-display text-[clamp(2.75rem,6.5vw,5.5rem)] font-extrabold uppercase tracking-tight">
+          {/* The title morphs into the case study's heading when its page opens (lib/pageTransition). */}
+          <span
+            data-vt-title={project.slug}
+            className="chrome font-display text-[clamp(2.75rem,6.5vw,5.5rem)] font-extrabold uppercase tracking-tight"
+          >
             {project.name}
           </span>
           {project.kicker && <span className="font-serif text-[clamp(2rem,4.5vw,3.5rem)] italic text-text">{project.kicker}</span>}

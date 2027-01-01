@@ -1,6 +1,13 @@
 import type { Chapter } from "@/content/schema";
 
-type Props = { chapter: Chapter; id?: string; as?: "h1" | "h2"; className?: string };
+type Props = {
+  chapter: Chapter;
+  id?: string;
+  as?: "h1" | "h2";
+  className?: string;
+  /** Marks the heading as the end of a page-transition morph for this project (lib/pageTransition). */
+  vtTitle?: string;
+};
 
 export function Eyebrow({ chapter }: { chapter: Chapter }) {
   return (
@@ -11,11 +18,11 @@ export function Eyebrow({ chapter }: { chapter: Chapter }) {
   );
 }
 
-export function SectionHeader({ chapter, id, as: Tag = "h2", className = "" }: Props) {
+export function SectionHeader({ chapter, id, as: Tag = "h2", className = "", vtTitle }: Props) {
   return (
     <header className={`flex flex-col gap-4 ${className}`}>
       <Eyebrow chapter={chapter} />
-      <Tag id={id} data-split className="light-text font-display text-[clamp(2.5rem,7vw,6rem)] font-bold leading-[0.92] tracking-tight">
+      <Tag id={id} data-split data-vt-title={vtTitle} className="light-text font-display text-[clamp(2.5rem,7vw,6rem)] font-bold leading-[0.92] tracking-tight">
         {chapter.title}
       </Tag>
     </header>

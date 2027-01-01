@@ -760,3 +760,50 @@ html[data-scrolled] .nav-fade {
   backdrop-filter: blur(14px) saturate(120%);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
+
+/* ───────────── Page transitions (v2.7) ─────────────
+   Home ↔ case studies are separate page loads; the browser's cross-document view transition joins
+   them. Only for visitors who allow motion: everyone else, and browsers without the feature, get an
+   ordinary load. The project's title carries the name vt-title on both pages, for the transition
+   only (lib/pageTransition), and morphs from the Featured card into the case study's heading. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+/* The rest of the page crossfades; old and new run the same curve so the black and the menu,
+   identical on both pages, never dip. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+::view-transition-group(vt-title) {
+  animation-duration: 560ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The two titles differ in size and weight; a brief blur hides the crossfade between them. */
+::view-transition-image-pair(vt-title) {
+  animation: vt-title-blur 560ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-old(vt-title),
+::view-transition-new(vt-title) {
+  height: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+@keyframes vt-title-blur {
+  35% {
+    filter: blur(3px);
+  }
+}
+/* Clicks pass through to the new page while the transition runs. */
+::view-transition {
+  pointer-events: none;
+}
+/* The heading the title morphed into is already in place: show it at once instead of waiting for
+   its line-by-line reveal (Reveals skips it too). */
+html[data-vt-arrived] [data-vt-title][data-split]:not([data-split-ready]) {
+  visibility: visible;
+  animation: none;
+}

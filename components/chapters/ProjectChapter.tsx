@@ -20,7 +20,7 @@ export function ProjectChapter({ chapter, project, lead, headingAs = "h2" }: Pro
       className="overflow-x-clip px-6 py-32"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-14">
-        <SectionHeader chapter={chapter} id={headingId} as={headingAs} />
+        <SectionHeader chapter={chapter} id={headingId} as={headingAs} vtTitle={headingAs === "h1" ? project.slug : undefined} />
 
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr]">
           <div className="flex flex-col gap-5">
