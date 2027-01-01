@@ -772,3 +772,47 @@ test.describe("sharing and search", () => {
     expect(robots).toContain("Sitemap: https://sarthxen.vercel.app/sitemap.xml");
   });
 });
+
+test.describe("page transitions", () => {
+  /** Whether this browser runs cross-document view transitions (Chrome 126+, Safari 18.2+, Firefox 162+). */
+  const supported = (page: import("@playwright/test").Page) => page.evaluate(() => "PageRevealEvent" in window);
+
+  test("a case study opens with the project's title morphing out of its card, and back", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/#work");
+    const title = page.locator('[data-vt-title="rideshare"]');
+    await title.scrollIntoViewIfNeeded();
+    await page.locator('#work a[href="/work/rideshare"]').click();
+    await expect(page).toHaveURL(/\/work\/rideshare$/);
+
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toHaveText("RideShare");
+    await expect(h1).toBeVisible();
+    if (await supported(page)) {
+      await expect(page.locator("html")).toHaveAttribute("data-vt-arrived", "rideshare");
+      // The heading the title became stays in place: no line-by-line reveal replays over it.
+      await page.waitForTimeout(1500);
+      await expect(h1.locator(".split-line")).toHaveCount(0);
+      await expect.poll(() => h1.evaluate((el) => (el as HTMLElement).style.viewTransitionName)).toBe("");
+    }
+
+    await page.getByRole("link", { name: "← All work" }).click();
+    await expect(page).toHaveURL(/\/#work$/);
+    if (await supported(page)) await expect(page.locator("html")).toHaveAttribute("data-vt-arrived", "rideshare");
+    await page.waitForTimeout(1500);
+    await expect(title).toBeVisible();
+    expect(await title.evaluate((el) => getComputedStyle(el.closest("[data-reveal]")!).opacity)).toBe("1");
+    expect(errors).toEqual([]);
+  });
+
+  test("with reduced motion the pages simply load, and every heading shows", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/#work");
+    await page.locator('#work a[href="/work/carenexus"]').click();
+    await expect(page).toHaveURL(/\/work\/carenexus$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.locator("html").getAttribute("data-vt-arrived")).toBeNull();
+  });
+});
