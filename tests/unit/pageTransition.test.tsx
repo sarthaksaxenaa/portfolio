@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   ARRIVED_ATTR,
+  afterFirstRender,
   MORPH_NAME,
   arrivedTarget,
   morphSlug,
@@ -207,3 +208,25 @@ describe("page transition styles", () => {
   });
 });
 
+describe("afterFirstRender", () => {
+  it("resolves on the next frame", async () => {
+    let frame: FrameRequestCallback | undefined;
+    const win = {
+      requestAnimationFrame: (cb: FrameRequestCallback) => ((frame = cb), 1),
+      setTimeout: () => 7,
+      clearTimeout: () => {},
+    } as unknown as Window;
+    let done = false;
+    const p = afterFirstRender(win).then(() => (done = true));
+    await Promise.resolve();
+    expect(done).toBe(false);
+    frame!(0);
+    await p;
+    expect(done).toBe(true);
+  });
+
+  it("falls back to a timer where frames never come", async () => {
+    const win = { setTimeout: (cb: () => void) => (cb(), 1), clearTimeout: () => {} } as unknown as Window;
+    await expect(afterFirstRender(win)).resolves.toBeUndefined();
+  });
+});

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import type { SplitText as SplitTextType } from "gsap/SplitText";
 import { loadGsap } from "@/lib/loadMotion";
-import { arrivedTarget } from "@/lib/pageTransition";
+import { afterFirstRender, arrivedTarget } from "@/lib/pageTransition";
 import { useMotion } from "./MotionProvider";
 
 const EASE = "power4.out";
@@ -26,8 +26,9 @@ export function Reveals() {
     let ctx: gsap.Context | undefined;
     const splits: SplitTextType[] = [];
 
-    // Split only after fonts load, or line breaks are measured with fallback metrics.
-    Promise.all([loadGsap(), document.fonts.ready]).then(([{ gsap, ScrollTrigger, SplitText }]) => {
+    // Split only after fonts load, or line breaks are measured with fallback metrics, and only once
+    // the page has rendered, when it knows whether a title morphed in (lib/pageTransition).
+    Promise.all([loadGsap(), document.fonts.ready, afterFirstRender()]).then(([{ gsap, ScrollTrigger, SplitText }]) => {
       if (cancelled) return;
       const arrived = arrivedTarget(document);
       const settled = (el: HTMLElement) => !!arrived && (el === arrived || el.contains(arrived));

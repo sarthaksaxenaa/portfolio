@@ -45,6 +45,22 @@ export function arrivedTarget(doc: Document): HTMLElement | null {
 }
 
 /**
+ * Resolves on the page's first rendering frame. pagereveal fires before it, so by then the page
+ * knows whether it was entered through a morph. (A new page's scripts can run while the browser is
+ * still capturing the old page, before pagereveal.) Falls back to a timer where frames never come.
+ */
+export function afterFirstRender(win: Window = window): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = win.setTimeout(resolve, 500);
+    if (typeof win.requestAnimationFrame !== "function") return;
+    win.requestAnimationFrame(() => {
+      win.clearTimeout(timer);
+      resolve();
+    });
+  });
+}
+
+/**
  * Inline classic script for <head> (pagereveal must be registered before the first render, which a
  * deferred or module script would miss). Mirrors morphSlug() and onScreen(). The new page learns
  * where it came from through NavigationActivation, or the same-origin referrer where that is
